@@ -22,7 +22,7 @@ jobs:
       - name: Build and Push Image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./day-8/
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
 
