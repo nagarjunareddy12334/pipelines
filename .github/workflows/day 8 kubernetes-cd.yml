@@ -35,6 +35,12 @@ jobs:
           echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
           chmod 600 $HOME/.kube/config
 
+      - name: run pod
+        run: |
+          kubectl run node-app \
+            --image=${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }} \
+            --port=3000
+            
       - name: Update Kubernetes Deployment
         run: |
           kubectl set image deployment/node-app \
