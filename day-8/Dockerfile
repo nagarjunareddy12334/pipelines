@@ -6,7 +6,7 @@ COPY ./Day-3/package*.json ./
 
 RUN npm install
 
-COPY . .
+COPY ./Day-3/ ./
 
 EXPOSE 3000
 
