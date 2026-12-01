@@ -2,7 +2,7 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY /Day-3/package*.json ./
 
 RUN npm install
 
