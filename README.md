@@ -344,3 +344,341 @@ Deploy
 ## 9. Learning Outcome
 
 Gained practical knowledge of multi-job workflows, job dependencies, sequential and parallel execution, and how to organize different stages of a CI/CD pipeline using GitHub Actions.
+# Day 6 – Matrix Strategy in GitHub Actions
+
+## 1. Task Objective
+
+Implement a Matrix Strategy in GitHub Actions to execute multiple jobs with different configurations. Understand how to run the same workflow across multiple Node.js versions and operating system environments.
+
+## 2. Topics Covered
+
+- Matrix Strategy in GitHub Actions
+- Matrix configurations
+- Multiple Node.js versions
+- Operating system-based execution
+- Parallel job execution
+- `fail-fast` configuration
+- `include` and `exclude` options
+- Workflow execution on Ubuntu
+
+## 3. Hands-on Implementation
+
+### Step 1: Create a GitHub Repository
+
+Create a repository named `pipelines` and configure the project files.
+
+### Step 2: Configure the Matrix Strategy
+
+Create a workflow file:
+
+`.github/workflows/matrix.yml`
+
+Configure the matrix to execute jobs using different Node.js versions.
+
+### Step 3: Configure the Workflow
+
+```yaml
+name: Matrix Strategy Workflow
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Tests
+        run: npm test
+```
+
+### Step 4: Execute the Workflow
+
+- Push the workflow configuration to GitHub.
+- Open the Actions tab.
+- Verify the matrix jobs.
+- Check execution logs for each Node.js version.
+- Identify and resolve workflow errors.
+
+## 4. Issues Faced
+
+- Encountered an `ENOENT` error during npm installation.
+- The workflow could not locate the `package.json` file.
+- Identified the project directory and file path configuration issue.
+- Worked on resolving the workflow execution issue on Ubuntu.
+
+## 5. Learning Outcomes
+
+- Understood Matrix Strategy implementation.
+- Learned how to execute multiple jobs in parallel.
+- Practiced testing applications with different Node.js versions.
+- Understood workflow execution and debugging.
+- Learned how to identify and resolve npm dependency installation errors.
+
+## 6. Final Outcome
+
+Implemented and tested a GitHub Actions Matrix Strategy workflow on Ubuntu. Practiced parallel execution across multiple Node.js versions and worked on resolving project configuration and dependency installation issues.
+
+## 7. Tools Used
+
+- GitHub
+- GitHub Actions
+- Ubuntu Runner
+- Node.js
+- npm
+- YAML
+
+# Day 7 – GitHub Environments & Multi-Environment Deployment
+
+## Project Overview
+
+This project demonstrates how to implement multi-environment deployments using GitHub Actions.
+
+The objective is to understand how GitHub Environments work and how to manage application deployments across different stages of a CI/CD pipeline, including Dev, QA, Staging, and Production.
+
+It also covers environment protection rules, deployment restrictions, and manual approval mechanisms.
+
+## Objectives
+
+- Understand GitHub Environments.
+- Configure multiple deployment environments.
+- Implement automatic Dev deployment.
+- Configure QA deployment.
+- Understand manual Staging deployment.
+- Implement Production deployment with manual approval.
+- Configure Environment Protection Rules.
+- Manage environment-specific secrets.
+
+## Technologies Used
+
+- GitHub
+- GitHub Actions
+- YAML
+- Ubuntu Latest
+- CI/CD Pipeline
+
+## Environments
+
+| Environment | Deployment Type | Purpose |
+|---|---|---|
+| Dev | Automatic | Initial development deployment |
+| QA | Sequential | Application testing |
+| Staging | Manual | Pre-production validation |
+| Production | Approval Required | Final application deployment |
+
+## Project Structure
+
+```text
+github-environments/
+│
+├── .github/
+│   └── workflows/
+│       └── deployment.yml
+│
+└── README.md
+```
+
+## Workflow Triggers
+
+The workflow supports two triggers:
+
+### 1. Push Trigger
+
+```yaml
+on:
+  push:
+    branches:
+      - develop
+```
+
+Whenever code is pushed to the develop branch, the GitHub Actions workflow starts automatically.
+
+### 2. Manual Trigger
+
+```yaml
+workflow_dispatch:
+```
+
+Allows users to trigger the workflow manually from the GitHub Actions interface.
+
+## Deployment Workflow
+
+The pipeline follows this sequence:
+
+1. Developer pushes code to the develop branch.
+2. GitHub Actions workflow starts automatically.
+3. Dev environment deployment executes.
+4. QA deployment executes after Dev succeeds.
+5. Staging deployment executes after QA succeeds.
+6. Production deployment waits for authorized approval when protection rules are configured.
+7. Production deployment completes after approval.
+
+## GitHub Environment Configuration
+
+Navigate to:
+
+Repository → Settings → Environments
+
+Create the following environments:
+
+- dev
+- qa
+- staging
+- production
+
+### Environment Protection Rules
+
+Configure the following settings:
+
+**Staging**
+- Configure manual deployment or approval requirements.
+- Restrict deployment branches if required.
+
+**Production**
+- Enable Required Reviewers.
+- Add authorized reviewers.
+- Configure deployment branch restrictions.
+- Require approval before production deployment.
+
+Note: GitHub Environment protection rules must be configured separately in repository settings. Job dependencies alone do not provide manual approval.
+
+## Environment Secrets
+
+Configure environment-specific secrets when connecting actual deployment infrastructure.
+
+Examples:
+
+- SERVER_HOST
+- SERVER_USERNAME
+- SERVER_SSH_KEY
+- DOCKER_USERNAME
+- DOCKER_PASSWORD
+
+Secrets should never be hardcoded in workflow files.
+
+## GitHub Actions Workflow
+
+Workflow file:
+
+`.github/workflows/deployment.yml`
+
+The workflow contains four jobs:
+
+- dev
+- qa
+- staging
+- production
+
+Each job uses the corresponding GitHub Environment and executes sequentially using the `needs` keyword.
+
+The current workflow uses echo commands for demonstration. Actual deployment commands can be added later.
+
+## Important GitHub Actions Concepts
+
+| Keyword | Description |
+|---|---|
+| name | Defines workflow name |
+| on | Defines workflow triggers |
+| push | Automatically triggers workflow |
+| workflow_dispatch | Manually triggers workflow |
+| jobs | Defines workflow jobs |
+| runs-on | Specifies runner environment |
+| environment | Connects job to GitHub Environment |
+| needs | Defines job dependencies |
+| steps | Defines individual tasks |
+| uses | Executes an existing GitHub Action |
+| run | Executes shell commands |
+
+## Execution Steps
+
+### Step 1: Clone Repository
+
+```bash
+git clone <repository-url>
+cd github-environments
+```
+
+### Step 2: Create Workflow Directory
+
+```bash
+mkdir -p .github/workflows
+```
+
+### Step 3: Create Workflow File
+
+```bash
+touch .github/workflows/deployment.yml
+```
+
+Add the multi-environment deployment YAML configuration.
+
+### Step 4: Push Code to GitHub
+
+```bash
+git add .
+git commit -m "Implement GitHub Environments"
+git push origin develop
+```
+
+### Step 5: Verify Workflow
+
+1. Open your GitHub repository.
+2. Navigate to the Actions tab.
+3. Select Multi-Environment Deployment.
+4. Verify each job execution.
+5. Check environment deployment history.
+6. Verify Production approval requirements.
+
+## Expected Results
+
+- Dev deployment executes automatically.
+- QA deployment runs after Dev.
+- Staging deployment follows QA, with a separately configured manual gate when required.
+- Production deployment waits for authorized approval.
+- Deployment status is visible in GitHub Actions.
+
+## Learning Outcomes
+
+After completing this practical, I understood:
+
+- How GitHub Environments work.
+- How to configure Dev, QA, Staging, and Production.
+- How to implement sequential job execution.
+- How to use the `needs` keyword.
+- How to configure environment protection rules.
+- How to manage manual deployment approvals.
+- How to implement controlled CI/CD deployment workflows.
+
+## Conclusion
+
+Successfully explored GitHub Environments and implemented a multi-environment deployment workflow using GitHub Actions.
+
+This practical helped me understand how deployment pipelines can be controlled across different environments and how approval mechanisms improve deployment security and reliability.
+
+---
+
+**Day 7 – GitHub Environments**
+
+**Topic:** Multi-Environment Deployment using GitHub Actions
+
+**Status:** Practical Implementation
+
