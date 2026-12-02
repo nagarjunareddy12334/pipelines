@@ -9,4 +9,4 @@ COPY index.js .
 
 RUN npm install
 
-CMD ["npm", "start"]
+CMD ["npm", "run", "start"]
