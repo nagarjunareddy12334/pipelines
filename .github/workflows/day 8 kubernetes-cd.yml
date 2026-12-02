@@ -41,12 +41,7 @@ jobs:
       - name: Node check
         run: |
           kubectl get nodes
-      - name: run pod
-        run: |
-          kubectl run node-app \
-            --image=${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }} \
-            --port=3000
-
+    
       - name: Update Kubernetes Deployment
         run: |
           kubectl set image deployment/node-app \
