@@ -57,7 +57,7 @@ jobs:
       - name: Update Kubernetes Deployment
         shell: powershell
         run: |
-          kubectl set image deployment/node-app node-app=${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
+          kubectl set image deployment/node-app node-app=nginx:latest
 
       - name: Verify Deployment
         shell: powershell
