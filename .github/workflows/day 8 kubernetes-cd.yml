@@ -27,6 +27,7 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
   deploy:
     runs-on: self-hosted
+    needs: Build
     steps:
       - name: Configure kubectl
         uses: azure/setup-kubectl@v4
