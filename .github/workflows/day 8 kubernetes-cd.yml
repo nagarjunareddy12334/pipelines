@@ -29,8 +29,8 @@ jobs:
     runs-on: self-hosted
     needs: Build
     steps:
-      - name: Configure kubectl
-        uses: azure/setup-kubectl@v4
+      # - name: Configure kubectl
+      #   uses: azure/setup-kubectl@v4
 
       # - name: Configure kubeconfig
       #   run: |
@@ -39,14 +39,35 @@ jobs:
       #     chmod 600 $HOME/.kube/config
      
       - name: Node check
+        shell: powershell
         run: 
           kubectl get nodes
     
+      
+      - name: Get Deployment
+        shell: powershell
+        run: |
+          kubectl apply -f pipelines/day-8/Deployment.yml
+
+      - name: Wait for Deployment
+        shell: powershell
+        run: |
+          Write-Host "Waiting for Kubernetes deployment..."
+          Start-Sleep -Seconds 15
+
       - name: Update Kubernetes Deployment
-        run: 
+        shell: powershell
+        run: |
           kubectl set image deployment/node-app node-app=${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
 
       - name: Verify Deployment
+        shell: powershell
         run: |
-          kubectl rollout status deployment/node-app
+          Write-Host "Waiting for rollout to complete..."
+          kubectl rollout status deployment/node-app --timeout=180s
+
+          Write-Host "Checking pods..."
           kubectl get pods
+
+          Write-Host "Checking deployment..."
+          kubectl get deployments
