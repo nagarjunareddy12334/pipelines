@@ -39,13 +39,11 @@ jobs:
       #     chmod 600 $HOME/.kube/config
      
       - name: Node check
-        shell: powershell
         run: 
           kubectl get nodes
     
       
       - name: Get Deployment
-        shell: powershell
         run: |
           kubectl apply -f pipelines/day-8/Deployment.yml
 
