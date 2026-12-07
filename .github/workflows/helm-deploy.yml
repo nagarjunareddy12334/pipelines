@@ -1,0 +1,49 @@
+name : helm kubernetes deployment
+on:
+  push:
+    branches:
+      development   
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Day-3/
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
+
+      - name: Configure kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install node-app ./helm-chart \
+            --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
+            --set image.tag=${{ github.sha }} \
+            --namespace default \
+            --create-namespace
+
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/node-app
+          kubectl get pods
