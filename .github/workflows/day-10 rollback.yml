@@ -27,7 +27,7 @@ jobs:
 
       - name: Deploy Application
         run: |
-          helm upgrade --install myapp ./day-10/app \
+          helm upgrade --install myapp ./day-9/app \
             --wait \
             --atomic \
             --timeout 120s
