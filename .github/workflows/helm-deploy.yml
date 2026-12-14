@@ -1,4 +1,6 @@
-name : helm kubernetes deployment
+
+name: Helm Kubernetes Deployment
+
 on:
   push:
     branches:
@@ -7,16 +9,20 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+
     steps:
+      # 1. Checkout source code
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # 2. Login to Docker Hub
       - name: Docker Login
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_PASSWORD }}
 
+      # 3. Build and Push Docker Image
       - name: Build and Push Image
         uses: docker/build-push-action@v6
         with:
@@ -24,33 +30,46 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
 
+      # 4. Install kubectl
       - name: Configure kubectl
         uses: azure/setup-kubectl@v4
 
-      - name: Configure kubeconfig
-        env:
-          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+      # 5. Create Kubernetes Cluster using Kind
+      - name: Create Kind Cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: node-cluster
+
+      # 6. Verify Kubernetes Cluster
+      - name: Verify Kubernetes
         run: |
-          mkdir -p $HOME/.kube
-          echo "$KUBE_CONFIG" | base64 -d > $HOME/.kube/config
-          chmod 600 $HOME/.kube/config
-      - name: Verify kubectl
-        run: |
-          kubectl version --client
+          kubectl cluster-info
           kubectl get nodes
-      # - name: Install Helm
-      #   uses: azure/setup-helm@v4
+          kubectl get pods -A
 
-      # - name: Deploy with Helm
-      #   working-directory: ./day-9/app
-      #   run: |
-      #     helm upgrade --install node-app ./helm-chart \
-      #       --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
-      #       --set image.tag=${{ github.sha }} \
-      #       --namespace default \
-      #       --create-namespace
+      # 7. Install Helm
+      - name: Install Helm
+        uses: azure/setup-helm@v4
 
-      # - name: Verify Deployment
-      #   run: |
-      #     kubectl rollout status deployment/node-app
-      #     kubectl get pods
+      # 8. Validate Helm Chart
+      - name: Validate Helm Chart
+        run: |
+          helm lint ./day-9/app
+
+      # 9. Deploy Node.js Application using Helm
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install node-app ./day-9/app \
+            --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
+            --set image.tag=${{ github.sha }} \
+            --namespace default \
+            --create-namespace
+
+      # 10. Verify Helm Deployment
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/node-app --timeout=180s
+          kubectl get deployments
+          kubectl get pods
+          kubectl get services
+          helm listS
