@@ -34,20 +34,23 @@ jobs:
           mkdir -p $HOME/.kube
           echo "$KUBE_CONFIG" | base64 -d > $HOME/.kube/config
           chmod 600 $HOME/.kube/config
-
-      - name: Install Helm
-        uses: azure/setup-helm@v4
-
-      - name: Deploy with Helm
-        working-directory: ./day-9/app
+      - name: Verify kubectl
         run: |
-          helm upgrade --install node-app ./helm-chart \
-            --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
-            --set image.tag=${{ github.sha }} \
-            --namespace default \
-            --create-namespace
+          kubectl version --client
+          kubectl get nodes
+      # - name: Install Helm
+      #   uses: azure/setup-helm@v4
 
-      - name: Verify Deployment
-        run: |
-          kubectl rollout status deployment/node-app
-          kubectl get pods
+      # - name: Deploy with Helm
+      #   working-directory: ./day-9/app
+      #   run: |
+      #     helm upgrade --install node-app ./helm-chart \
+      #       --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
+      #       --set image.tag=${{ github.sha }} \
+      #       --namespace default \
+      #       --create-namespace
+
+      # - name: Verify Deployment
+      #   run: |
+      #     kubectl rollout status deployment/node-app
+      #     kubectl get pods
