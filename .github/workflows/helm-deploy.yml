@@ -1,4 +1,3 @@
-
 name: Helm Kubernetes Deployment
 
 on:
@@ -11,18 +10,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source code
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Login to Docker Hub
       - name: Docker Login
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_PASSWORD }}
 
-      # 3. Build and Push Docker Image
       - name: Build and Push Image
         uses: docker/build-push-action@v6
         with:
@@ -30,33 +26,31 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/node-app:${{ github.sha }}
 
-      # 4. Install kubectl
       - name: Configure kubectl
         uses: azure/setup-kubectl@v4
 
-      # 5. Create Kubernetes Cluster using Kind
       - name: Create Kind Cluster
         uses: helm/kind-action@v1.10.0
         with:
           cluster_name: node-cluster
 
-      # 6. Verify Kubernetes Cluster
       - name: Verify Kubernetes
         run: |
           kubectl cluster-info
           kubectl get nodes
           kubectl get pods -A
 
-      # 7. Install Helm
       - name: Install Helm
         uses: azure/setup-helm@v4
 
-      # 8. Validate Helm Chart
       - name: Validate Helm Chart
         run: |
           helm lint ./day-9/app/
 
-      # 9. Deploy Node.js Application using Helm
+      - name: Package Helm Chart
+        run: |
+          helm package ./day-9/app/
+
       - name: Deploy with Helm
         run: |
           helm upgrade --install node-app ./day-9/app/ \
@@ -65,10 +59,8 @@ jobs:
             --namespace default \
             --create-namespace
 
-      # 10. Verify Helm Deployment
       - name: Verify Deployment
         run: |
-          kubectl get deployments
           kubectl rollout status deployment/node-app-deployment --timeout=180s
           kubectl get deployments
           kubectl get pods
