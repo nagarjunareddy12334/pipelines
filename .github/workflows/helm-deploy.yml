@@ -68,6 +68,7 @@ jobs:
       # 10. Verify Helm Deployment
       - name: Verify Deployment
         run: |
+          kubectl get deployments
           kubectl rollout status deployment/node-app-deployment --timeout=180s
           kubectl get deployments
           kubectl get pods
