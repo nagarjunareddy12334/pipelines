@@ -39,7 +39,7 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Deploy with Helm
-        working-directory: /day-9/app
+        working-directory: ./day-9/app
         run: |
           helm upgrade --install node-app ./helm-chart \
             --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
