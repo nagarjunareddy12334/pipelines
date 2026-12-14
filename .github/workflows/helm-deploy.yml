@@ -2,7 +2,8 @@ name : helm kubernetes deployment
 on:
   push:
     branches:
-      development   
+      - main
+      
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
