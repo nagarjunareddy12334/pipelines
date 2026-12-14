@@ -54,12 +54,12 @@ jobs:
       # 8. Validate Helm Chart
       - name: Validate Helm Chart
         run: |
-          helm lint ./day-9/app
+          helm lint ./day-9/app/
 
       # 9. Deploy Node.js Application using Helm
       - name: Deploy with Helm
         run: |
-          helm upgrade --install node-app ./day-9/app \
+          helm upgrade --install node-app ./day-9/app/ \
             --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
             --set image.tag=${{ github.sha }} \
             --namespace default \
@@ -72,4 +72,4 @@ jobs:
           kubectl get deployments
           kubectl get pods
           kubectl get services
-          helm listS
+          helm list
