@@ -1,0 +1,51 @@
+
+name: Kubernetes Rollback Workflow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy and Rollback
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Kubernetes Connection
+        run: kubectl get nodes
+
+      - name: Check Helm Version
+        run: helm version
+
+      - name: Deploy Application
+        run: |
+          helm upgrade --install myapp ./day-10/app \
+            --wait \
+            --atomic \
+            --timeout 120s
+
+      - name: Verify Deployment
+        if: success()
+        run: |
+          kubectl rollout status deployment/myapp
+          kubectl get pods
+          kubectl get deployments
+
+      - name: Check Helm Release History
+        if: always()
+        run: |
+          helm history myapp
+
+      - name: Verify Application Status
+        if: always()
+        run: |
+          helm status myapp
+          kubectl get pods
