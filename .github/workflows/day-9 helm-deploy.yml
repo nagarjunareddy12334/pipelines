@@ -43,17 +43,17 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@v4
 
-      - name: Validate Helm Chart
+      - name: Validate Helm chart
         run: |
-          helm lint ./day-9/app/
+          helm lint ./day-10/app/
 
-      - name: Package Helm Chart
+      - name: Package Helm chart
         run: |
-          helm package ./day-9/app/
+          helm package ./day-10/app/
 
       - name: Deploy with Helm
         run: |
-          helm upgrade --install node-app ./day-9/app/ \
+          helm upgrade --install node-app ./day-10/app/ \
             --set image.repository=${{ secrets.DOCKERHUB_USERNAME }}/node-app \
             --set image.tag=${{ github.sha }} \
             --namespace default \
