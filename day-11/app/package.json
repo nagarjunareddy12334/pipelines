@@ -1,0 +1,13 @@
+{
+  "name": "day-11-security-demo",
+  "version": "1.0.0",
+  "description": "GitHub Actions security practice application",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --check index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
