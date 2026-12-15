@@ -11,41 +11,83 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Deploy and Rollback
+  rollback:
+    name: Kubernetes Deployment and Rollback
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Create Kubernetes cluster inside Ubuntu runner
+      - name: Create Kind Cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: rollback-cluster
+
       - name: Check Kubernetes Connection
-        run: kubectl get nodes
+        run: |
+          kubectl cluster-info
+          kubectl get nodes
+
+      # Install Helm
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
 
       - name: Check Helm Version
         run: helm version
 
-      - name: Deploy Application
+      # Validate Helm chart
+      - name: Validate Helm Chart
         run: |
-          helm upgrade --install myapp ./day-9/app \
+          helm lint ./day-10/app
+
+      # Deploy correct application version
+      - name: Deploy Stable Application
+        run: |
+          helm upgrade --install myapp ./day-10/app \
             --wait \
             --atomic \
             --timeout 120s
 
-      - name: Verify Deployment
-        if: success()
+      - name: Verify Stable Deployment
         run: |
-          kubectl rollout status deployment/myapp
-          kubectl get pods
           kubectl get deployments
+          kubectl get pods
+          helm status myapp
 
-      - name: Check Helm Release History
-        if: always()
+      # Simulate deployment failure
+      - name: Simulate Failed Deployment
+        id: bad_deployment
+        continue-on-error: true
+        run: |
+          helm upgrade myapp ./day-10/app \
+            --set image.tag=invalid \
+            --atomic \
+            --wait \
+            --timeout 60s
+
+      # Confirm that the bad deployment failed
+      - name: Verify Failure Detection
+        if: steps.bad_deployment.outcome == 'failure'
+        run: |
+          echo "Deployment failure detected."
+          echo "Checking automatic rollback..."
+
+      # Verify previous release was restored
+      - name: Verify Automatic Rollback
+        if: steps.bad_deployment.outcome == 'failure'
         run: |
           helm history myapp
-
-      - name: Verify Application Status
-        if: always()
-        run: |
           helm status myapp
+          kubectl get deployments
           kubectl get pods
+
+      # Fail workflow if bad deployment unexpectedly succeeds
+      - name: Validate Rollback Test
+        run: |
+          if [ "${{ steps.bad_deployment.outcome }}" != "failure" ]; then
+            echo "Expected bad deployment to fail."
+            exit 1
+          fi
+          echo "Rollback test completed successfully."
